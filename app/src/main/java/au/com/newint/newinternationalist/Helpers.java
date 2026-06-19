@@ -14,8 +14,6 @@ import android.os.AsyncTask;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
-import android.os.Handler;
-import android.os.Looper;
 import android.os.StatFs;
 import android.preference.PreferenceManager;
 import android.provider.Settings;
@@ -30,6 +28,7 @@ import com.google.android.gms.analytics.GoogleAnalytics;
 import com.google.android.gms.analytics.HitBuilders;
 import com.google.android.gms.analytics.Tracker;
 import com.google.firebase.analytics.FirebaseAnalytics;
+import com.google.firebase.messaging.FirebaseMessaging;
 
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.filefilter.TrueFileFilter;
@@ -42,6 +41,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.OutputStreamWriter;
 import java.io.UnsupportedEncodingException;
+import java.net.HttpURLConnection;
 import java.net.URL;
 import java.net.URLDecoder;
 import java.security.MessageDigest;
@@ -54,8 +54,6 @@ import java.util.concurrent.Executors;
 
 import javax.crypto.Cipher;
 import javax.crypto.spec.SecretKeySpec;
-import javax.net.ssl.HttpsURLConnection;
-
 import au.com.newint.newinternationalist.util.IabHelper;
 import au.com.newint.newinternationalist.util.SkuDetails;
 
@@ -483,57 +481,73 @@ public class Helpers {
         return "New Internationalist magazine";
     }
 
+    public static void syncPushRegistration() {
+        FirebaseMessaging.getInstance().getToken().addOnCompleteListener(task -> {
+            if (!task.isSuccessful()) {
+                Log.e("PushRegistrations", "Unable to fetch FCM token", task.getException());
+                return;
+            }
+
+            String token = task.getResult();
+            if (token == null || token.isEmpty()) {
+                Log.e("PushRegistrations", "Firebase returned an empty FCM token");
+                return;
+            }
+
+            sendPushRegistrationToServer(token);
+        });
+    }
+
     public static void sendPushRegistrationToServer(final String token) {
         ExecutorService executor = Executors.newSingleThreadExecutor();
-        Handler handler = new Handler(Looper.getMainLooper());
 
         executor.execute(() -> {
             // Try posting to the server
-            URL url = null;
             try {
-                String pushRegistrationsString = "";
+                String pushRegistrationsString;
                 if (BuildConfig.DEBUG) {
                     // Local debug site
-                    pushRegistrationsString = getVariableFromConfig("DEBUG_SITE_URL") + "push_registrations";
+                    String debugSiteURL = getVariableFromConfig(
+                            emulator ? "DEBUG_EMULATOR_SITE_URL" : "DEBUG_SITE_URL"
+                    );
+                    if (debugSiteURL == null || debugSiteURL.isEmpty()) {
+                        debugSiteURL = getVariableFromConfig("DEBUG_SITE_URL");
+                    }
+                    pushRegistrationsString = debugSiteURL + "push_registrations";
                 } else {
                     // Real server
                     pushRegistrationsString = Helpers.getSiteURL() + "push_registrations";
                 }
                 Helpers.debugLog("PushRegistrations", "Sending token: " + token + ", to server: " + pushRegistrationsString);
-                url = new URL(pushRegistrationsString);
-                HttpsURLConnection urlConnection = (HttpsURLConnection) url.openConnection();
+                URL url = new URL(pushRegistrationsString);
+                HttpURLConnection urlConnection = (HttpURLConnection) url.openConnection();
                 try {
                     urlConnection.setDoOutput(true);
-                    urlConnection.setChunkedStreamingMode(0);
+                    urlConnection.setConnectTimeout(15000);
+                    urlConnection.setReadTimeout(15000);
                     urlConnection.setRequestMethod("POST");
-
-                    OutputStream out = new BufferedOutputStream(urlConnection.getOutputStream());
+                    urlConnection.setRequestProperty("Content-Type", "application/x-www-form-urlencoded; charset=UTF-8");
 
                     Uri.Builder builder = new Uri.Builder()
                             .appendQueryParameter("token", token)
                             .appendQueryParameter("device", "android");
                     String query = builder.build().getEncodedQuery();
 
-                    BufferedWriter writer = new BufferedWriter(
-                            new OutputStreamWriter(out, "UTF-8"));
-                    writer.write(query);
-                    writer.flush();
-                    writer.close();
+                    try (OutputStream out = new BufferedOutputStream(urlConnection.getOutputStream());
+                         BufferedWriter writer = new BufferedWriter(new OutputStreamWriter(out, "UTF-8"))) {
+                        writer.write(query);
+                        writer.flush();
+                    }
 
                     Helpers.debugLog("PushRegistrations", "Response from server: " + urlConnection.getResponseCode());
-
-//                        InputStream in = new BufferedInputStream(urlConnection.getInputStream());
-//                        readStream(in);
                 } finally {
                     urlConnection.disconnect();
                 }
             } catch (Exception e) {
-                e.printStackTrace();
+                Log.e("PushRegistrations", "Failed to send FCM token to server", e);
+            } finally {
+                executor.shutdown();
             }
-
-            handler.post(() -> {
-                // UI Thread work here
-            });
         });
     }
 

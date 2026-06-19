@@ -1,15 +1,18 @@
 package au.com.newint.newinternationalist;
 
+import android.Manifest;
 import android.app.Activity;
 import android.app.SearchManager;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.content.res.Resources;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.os.AsyncTask;
+import android.os.Build;
 import android.os.Bundle;
 import android.preference.PreferenceManager;
 import androidx.fragment.app.Fragment;
@@ -78,6 +81,7 @@ public class MainActivity extends AppCompatActivity {
     static ProgressBar loadingSpinner;
 
     private static final int PLAY_SERVICES_RESOLUTION_REQUEST = 9000;
+    private static final int NOTIFICATION_PERMISSION_REQUEST = 9001;
     private static final String TAG = "MainActivity";
 
     private BroadcastReceiver mRegistrationBroadcastReceiver;
@@ -117,6 +121,7 @@ public class MainActivity extends AppCompatActivity {
         }
 
         setContentView(R.layout.activity_main);
+        requestNotificationPermission();
         if (savedInstanceState == null) {
             getSupportFragmentManager().beginTransaction()
                     .add(R.id.container, new MainFragment())
@@ -222,6 +227,16 @@ public class MainActivity extends AppCompatActivity {
         if (username != null && !username.equals("")) {
             // Try logging in!
             new SilentUserLoginTask(username, Helpers.getPassword("")).execute();
+        }
+    }
+
+    private void requestNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+                && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(
+                    new String[]{Manifest.permission.POST_NOTIFICATIONS},
+                    NOTIFICATION_PERMISSION_REQUEST
+            );
         }
     }
 

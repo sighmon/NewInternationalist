@@ -17,6 +17,8 @@ import java.util.Properties;
 
 import com.google.firebase.crashlytics.FirebaseCrashlytics;
 
+import au.com.newint.newinternationalist.util.MyFirebaseMessagingService;
+
 /**
  * Created by New Internationalist on 4/06/15.
  */
@@ -35,9 +37,8 @@ public class App extends MultiDexApplication {
         MainActivity.applicationContext = getApplicationContext();
         MainActivity.applicationResources = getResources();
 
-        // Setup push notifications
-//        Parse.enableLocalDatastore(this);
-//        Parse.initialize(this, getVariableFromConfig("PARSE_APP_ID"), getVariableFromConfig("PARSE_CLIENT_KEY"));
+        MyFirebaseMessagingService.createNotificationChannel(this);
+        Helpers.syncPushRegistration();
 
         // Setup google analytics if the user has allowed it
         SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(this);

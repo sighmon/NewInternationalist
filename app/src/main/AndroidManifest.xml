@@ -7,6 +7,7 @@
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"/>
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"/>
     <uses-permission android:name="android.permission.WRITE_SETTINGS"/>
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <!-- Push notifications permissions (also setup at end of this file) -->
     <uses-permission android:name="android.permission.VIBRATE" />
@@ -163,7 +164,7 @@
 
         <!-- TODO: Push notifications setup -->
         <service
-            android:exported="true"
+            android:exported="false"
             android:name="au.com.newint.newinternationalist.util.MyFirebaseMessagingService">
             <intent-filter>
                 <action android:name="com.google.firebase.MESSAGING_EVENT"/>
@@ -171,7 +172,12 @@
         </service>
 
         <!-- Push icon identifier -->
-        <meta-data android:name="au.com.newint.newinternationalist.notification_icon" android:resource="@drawable/ni_notification"/>
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ni_notification"/>
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="new_internationalist_updates"/>
 
         <!-- Google Analytics setup - can be turned off by user -->
 

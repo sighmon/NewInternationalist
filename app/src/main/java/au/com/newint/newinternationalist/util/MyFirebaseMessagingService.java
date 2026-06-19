@@ -16,18 +16,18 @@
 
 package au.com.newint.newinternationalist.util;
 
+import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.media.RingtoneManager;
 import android.net.Uri;
+import android.os.Build;
 import android.util.Log;
 
 import androidx.core.app.NotificationCompat;
 
-import com.google.android.gms.tasks.OnSuccessListener;
-import com.google.firebase.messaging.FirebaseMessaging;
 import com.google.firebase.messaging.FirebaseMessagingService;
 import com.google.firebase.messaging.RemoteMessage;
 
@@ -40,6 +40,22 @@ import au.com.newint.newinternationalist.R;
 public class MyFirebaseMessagingService extends FirebaseMessagingService {
 
     private static final String TAG = "MyFirebaseMsgService";
+    public static final String NOTIFICATION_CHANNEL_ID = "new_internationalist_updates";
+
+    public static void createNotificationChannel(Context context) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            NotificationChannel channel = new NotificationChannel(
+                    NOTIFICATION_CHANNEL_ID,
+                    context.getString(R.string.notification_channel_name),
+                    NotificationManager.IMPORTANCE_DEFAULT
+            );
+            channel.setDescription(context.getString(R.string.notification_channel_description));
+
+            NotificationManager notificationManager =
+                    (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+            notificationManager.createNotificationChannel(channel);
+        }
+    }
 
     /**
      * Called when message is received.
@@ -54,7 +70,9 @@ public class MyFirebaseMessagingService extends FirebaseMessagingService {
         // Also if you intend on generating your own notifications as a result of a received FCM
         // message, here is where that should be initiated. See sendNotification method below.
         Helpers.debugLog(TAG, "From: " + remoteMessage.getFrom());
-        Helpers.debugLog(TAG, "Notification Message Body: " + remoteMessage.getNotification().getBody());
+        if (remoteMessage.getNotification() != null) {
+            Helpers.debugLog(TAG, "Notification Message Body: " + remoteMessage.getNotification().getBody());
+        }
         sendNotification(remoteMessage.getData());
     }
     // [END receive_message]
@@ -79,7 +97,7 @@ public class MyFirebaseMessagingService extends FirebaseMessagingService {
                 PendingIntent.FLAG_ONE_SHOT | PendingIntent.FLAG_IMMUTABLE);
 
         Uri defaultSoundUri= RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
-        NotificationCompat.Builder notificationBuilder = new NotificationCompat.Builder(this)
+        NotificationCompat.Builder notificationBuilder = new NotificationCompat.Builder(this, NOTIFICATION_CHANNEL_ID)
                 .setSmallIcon(R.drawable.ni_notification)
                 .setContentTitle(data.get("title"))
                 .setContentText(data.get("body"))
@@ -101,30 +119,8 @@ public class MyFirebaseMessagingService extends FirebaseMessagingService {
     // [START refresh_token]
     @Override
     public void onNewToken(String token) {
-        // Get updated InstanceID token.
         super.onNewToken(token);
-        FirebaseMessaging.getInstance().getToken().addOnSuccessListener(new OnSuccessListener<String>() {
-            @Override
-            public void onSuccess(String token) {
-                Helpers.debugLog(TAG, "Refreshed token: " + token);
-
-                // Send to our Rails server
-                sendRegistrationToServer(token);
-            }
-        });
-    }
-    // [END refresh_token]
-
-    /**
-     * Persist token to third-party servers.
-     *
-     * Modify this method to associate the user's FCM InstanceID token with any server-side account
-     * maintained by your application.
-     *
-     * @param token The new token.
-     */
-    private void sendRegistrationToServer(final String token) {
-
+        Helpers.debugLog(TAG, "Refreshed token: " + token);
         Helpers.sendPushRegistrationToServer(token);
     }
 }
