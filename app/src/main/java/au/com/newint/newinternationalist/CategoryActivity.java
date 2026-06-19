@@ -73,23 +73,17 @@ public class CategoryActivity extends AppCompatActivity {
         // as you specify a parent activity in AndroidManifest.xml.
         // int id = item.getItemId();
 
-        //noinspection SimplifiableIfStatement
-        switch (item.getItemId()) {
-            case R.id.action_settings:
-                // Helpers.debugLog("Menu", "Settings pressed.");
-                // Settings intent
-                Intent settingsIntent = new Intent(this, SettingsActivity.class);
-                startActivity(settingsIntent);
-                return true;
-            case R.id.about:
-                // Helpers.debugLog("Menu", "About pressed.");
-                // About intent
-                Intent aboutIntent = new Intent(this, AboutActivity.class);
-                startActivity(aboutIntent);
-                return true;
-            default:
-                return super.onOptionsItemSelected(item);
+        int id = item.getItemId();
+        if (id == R.id.action_settings) {
+            Intent settingsIntent = new Intent(this, SettingsActivity.class);
+            startActivity(settingsIntent);
+            return true;
+        } else if (id == R.id.about) {
+            Intent aboutIntent = new Intent(this, AboutActivity.class);
+            startActivity(aboutIntent);
+            return true;
         }
+        return super.onOptionsItemSelected(item);
     }
 
     /**

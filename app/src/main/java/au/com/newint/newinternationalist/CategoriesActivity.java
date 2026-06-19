@@ -93,29 +93,25 @@ public class CategoriesActivity extends AppCompatActivity {
         // as you specify a parent activity in AndroidManifest.xml.
         int id = item.getItemId();
 
-        //noinspection SimplifiableIfStatement
-        switch (item.getItemId()) {
-            case R.id.action_settings:
-                // Helpers.debugLog("Menu", "Settings pressed.");
-                // Settings intent
-                Intent settingsIntent = new Intent(this, SettingsActivity.class);
-                startActivity(settingsIntent);
-                return true;
-            case R.id.about:
-                // Helpers.debugLog("Menu", "About pressed.");
-                // About intent
-                Intent aboutIntent = new Intent(this, AboutActivity.class);
-                startActivity(aboutIntent);
-                return true;
-            case R.id.action_search:
-                Helpers.debugLog("Search", "Search tapped on Home view.");
+        if (id == R.id.action_settings) {
+            Intent settingsIntent = new Intent(this, SettingsActivity.class);
+            startActivity(settingsIntent);
+            return true;
+        } else if (id == R.id.about) {
+            Intent aboutIntent = new Intent(this, AboutActivity.class);
+            startActivity(aboutIntent);
+            return true;
+        } else if (id == R.id.action_search) {
+            Helpers.debugLog("Search", "Search tapped on Home view.");
 //                onSearchRequested();
-            case R.id.categories_refresh:
-                Helpers.debugLog("Categories", "Refresh requested.");
-                refreshArticles();
-            default:
-                return super.onOptionsItemSelected(item);
+            Helpers.debugLog("Categories", "Refresh requested.");
+            refreshArticles();
+            return super.onOptionsItemSelected(item);
+        } else if (id == R.id.categories_refresh) {
+            Helpers.debugLog("Categories", "Refresh requested.");
+            refreshArticles();
         }
+        return super.onOptionsItemSelected(item);
     }
 
     private void refreshArticles() {

@@ -1,10 +1,6 @@
 apply plugin: 'com.android.application'
 apply plugin: 'com.google.firebase.crashlytics'
 
-repositories {
-    maven { url 'https://maven.fabric.io/public' }
-}
-
 android {
     compileSdkVersion 36
     useLibrary 'org.apache.http.legacy'
@@ -12,21 +8,20 @@ android {
         applicationId "au.com.newint.newinternationalist"
         minSdkVersion 23
         targetSdkVersion 36
-        versionCode 105
+        versionCode 106
         versionName '1.4.6'
-        multiDexEnabled true
     }
     buildTypes {
         release {
             minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
     productFlavors {
     }
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_1_8
-        targetCompatibility JavaVersion.VERSION_1_8
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
     }
     packagingOptions {
         resources {
@@ -34,9 +29,10 @@ android {
         }
     }
 // Temporary fix
-    namespace 'au.com.newint.newinternationalist'
+    namespace = 'au.com.newint.newinternationalist'
     buildFeatures {
-        aidl true
+        aidl = true
+        buildConfig = true
     }
 }
 
@@ -47,18 +43,17 @@ dependencies {
     implementation 'androidx.cardview:cardview:1.0.0'
     implementation 'androidx.recyclerview:recyclerview:1.4.0'
     implementation 'androidx.legacy:legacy-support-v4:1.0.0'
-    implementation 'com.google.code.gson:gson:2.10.1'
-    implementation 'commons-io:commons-io:2.13.0'
+    implementation 'com.google.code.gson:gson:2.14.0'
+    implementation 'commons-io:commons-io:2.22.0'
     implementation 'com.google.android.gms:play-services-base:18.10.0'
     implementation 'com.google.android.gms:play-services-analytics:18.1.1'
     implementation 'com.google.firebase:firebase-core:21.1.1'
-    implementation 'com.google.firebase:firebase-crashlytics:20.0.4'
-    implementation 'com.google.firebase:firebase-messaging:25.0.1'
+    implementation 'com.google.firebase:firebase-crashlytics:20.0.6'
+    implementation 'com.google.firebase:firebase-messaging:25.1.0'
     implementation 'com.google.firebase:firebase-appindexing:20.0.0'
-    implementation 'androidx.multidex:multidex:2.0.1'
-    implementation 'com.android.billingclient:billing:8.3.0'
-    implementation 'com.google.guava:guava:32.0.1-jre'
-    implementation 'com.google.firebase:firebase-analytics:23.0.0'
+    implementation 'com.android.billingclient:billing:9.1.0'
+    implementation 'com.google.guava:guava:33.6.0-jre'
+    implementation 'com.google.firebase:firebase-analytics:23.2.0'
 }
 
 apply plugin: 'com.google.gms.google-services'

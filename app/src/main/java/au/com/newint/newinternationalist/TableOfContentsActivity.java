@@ -164,90 +164,74 @@ public class TableOfContentsActivity extends AppCompatActivity {
         // as you specify a parent activity in AndroidManifest.xml.
         int id = item.getItemId();
 
-        //noinspection SimplifiableIfStatement
-        switch (id) {
-            case R.id.action_settings:
-                Intent settingsIntent = new Intent(this, SettingsActivity.class);
-                startActivity(settingsIntent);
-                return true;
-            case R.id.download_magazine:
-                // Download dialog
-                Helpers.debugLog("TOC", "Menu tap to download the magazine!");
-                // Ask the user if they'd like to delete this issue's cache
-                final Activity alertActivity = TableOfContentsActivity.this;
-                if (alertActivity != null) {
-                    AlertDialog.Builder builder = new AlertDialog.Builder(alertActivity);
-                    builder.setMessage(R.string.toc_dialog_delete_cache_message).setTitle(R.string.toc_dialog_delete_cache_title);
-                    builder.setNeutralButton(R.string.toc_dialog_delete_cache_ok_button, new DialogInterface.OnClickListener() {
-                        public void onClick(DialogInterface dialog, int id) {
-                            // User clicked OK button
-                            // Delete this issue cache
-                            issue.deleteCache();
-                            alertActivity.finish();
-                        }
-                    });
-                    builder.setPositiveButton(R.string.toc_dialog_download_zip_button, new DialogInterface.OnClickListener() {
-                        public void onClick(DialogInterface dialog, int id) {
-                            // Download the zip from Rails and unpack it...
-                            issue.downloadZip(purchases);
-                            ProgressBar zipDownloadProgressSpinner = (ProgressBar) findViewById(R.id.toc_zip_loading_spinner);
-                            zipDownloadProgressSpinner.setVisibility(View.VISIBLE);
-                        }
-                    });
-                    builder.setNegativeButton(R.string.toc_dialog_delete_cache_cancel_button, new DialogInterface.OnClickListener() {
-                        public void onClick(DialogInterface dialog, int id) {
-                            // User cancelled the dialog, so do nothing.
-                        }
-                    });
-                    AlertDialog dialog = builder.create();
-                    dialog.show();
-                }
-                return true;
-            case android.R.id.home:
-                // Handles a back/up button press and returns to previous Activity
-                finish();
-                return true;
-            case R.id.menu_item_share:
-                Intent shareIntent = new Intent();
-                shareIntent.setAction(Intent.ACTION_SEND);
-                // Send issue share information here...
-                DateFormat dateFormat = new SimpleDateFormat("MMMM yyyy", Locale.getDefault());
-                String magazineInformation = issue.getTitle()
-                        + " - New Internationalist magazine, "
-                        + dateFormat.format(issue.getRelease());
-                shareIntent.putExtra(Intent.EXTRA_TEXT, "I'm reading "
-                                + magazineInformation
-                                + ".\n\n"
-                                + issue.getWebURL()
-                                + "\n\nSent from New Internationalist Android app:\n"
-                                + Helpers.GOOGLE_PLAY_APP_URL
-                );
-                shareIntent.setType("text/plain");
-                // TODO: When time permits, save the image to externalStorage and then share.
+        if (id == R.id.action_settings) {
+            Intent settingsIntent = new Intent(this, SettingsActivity.class);
+            startActivity(settingsIntent);
+            return true;
+        } else if (id == R.id.download_magazine) {
+            Helpers.debugLog("TOC", "Menu tap to download the magazine!");
+            final Activity alertActivity = TableOfContentsActivity.this;
+            if (alertActivity != null) {
+                AlertDialog.Builder builder = new AlertDialog.Builder(alertActivity);
+                builder.setMessage(R.string.toc_dialog_delete_cache_message).setTitle(R.string.toc_dialog_delete_cache_title);
+                builder.setNeutralButton(R.string.toc_dialog_delete_cache_ok_button, new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface dialog, int id) {
+                        issue.deleteCache();
+                        alertActivity.finish();
+                    }
+                });
+                builder.setPositiveButton(R.string.toc_dialog_download_zip_button, new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface dialog, int id) {
+                        issue.downloadZip(purchases);
+                        ProgressBar zipDownloadProgressSpinner = (ProgressBar) findViewById(R.id.toc_zip_loading_spinner);
+                        zipDownloadProgressSpinner.setVisibility(View.VISIBLE);
+                    }
+                });
+                builder.setNegativeButton(R.string.toc_dialog_delete_cache_cancel_button, new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface dialog, int id) {
+                        // User cancelled the dialog, so do nothing.
+                    }
+                });
+                AlertDialog dialog = builder.create();
+                dialog.show();
+            }
+            return true;
+        } else if (id == android.R.id.home) {
+            finish();
+            return true;
+        } else if (id == R.id.menu_item_share) {
+            Intent shareIntent = new Intent();
+            shareIntent.setAction(Intent.ACTION_SEND);
+            DateFormat dateFormat = new SimpleDateFormat("MMMM yyyy", Locale.getDefault());
+            String magazineInformation = issue.getTitle()
+                    + " - New Internationalist magazine, "
+                    + dateFormat.format(issue.getRelease());
+            shareIntent.putExtra(Intent.EXTRA_TEXT, "I'm reading "
+                            + magazineInformation
+                            + ".\n\n"
+                            + issue.getWebURL()
+                            + "\n\nSent from New Internationalist Android app:\n"
+                            + Helpers.GOOGLE_PLAY_APP_URL
+            );
+            shareIntent.setType("text/plain");
+            // TODO: When time permits, save the image to externalStorage and then share.
 //                shareIntent.putExtra(Intent.EXTRA_STREAM, issue.getCoverUriOnFilesystem());
 //                shareIntent.setType("image/jpeg");
-                shareIntent.putExtra(android.content.Intent.EXTRA_SUBJECT, magazineInformation);
-                startActivity(Intent.createChooser(shareIntent, getResources().getText(R.string.action_share_toc)));
-
-                // Send analytics event if user permits
-                Helpers.sendGoogleAnalyticsEvent("Issue", "Share", issue.getWebURL().toString());
-
-                return true;
-            case R.id.increase_font_size:
-                // Increase font size
-                Helpers.changeFontSize(0.25f, this);
-                return true;
-            case R.id.default_font_size:
-                // Set default font size
-                Helpers.changeFontSize(1.0f, this);
-                return true;
-            case R.id.decrease_font_size:
-                // Decrease font size
-                Helpers.changeFontSize(-0.25f, this);
-                return true;
-            default:
-                return super.onOptionsItemSelected(item);
+            shareIntent.putExtra(android.content.Intent.EXTRA_SUBJECT, magazineInformation);
+            startActivity(Intent.createChooser(shareIntent, getResources().getText(R.string.action_share_toc)));
+            Helpers.sendGoogleAnalyticsEvent("Issue", "Share", issue.getWebURL().toString());
+            return true;
+        } else if (id == R.id.increase_font_size) {
+            Helpers.changeFontSize(0.25f, this);
+            return true;
+        } else if (id == R.id.default_font_size) {
+            Helpers.changeFontSize(1.0f, this);
+            return true;
+        } else if (id == R.id.decrease_font_size) {
+            Helpers.changeFontSize(-0.25f, this);
+            return true;
         }
+        return super.onOptionsItemSelected(item);
     }
 
     /**
