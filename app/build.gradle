@@ -12,8 +12,8 @@ android {
         applicationId "au.com.newint.newinternationalist"
         minSdkVersion 23
         targetSdkVersion 36
-        versionCode 103
-        versionName '1.4.5'
+        versionCode 104
+        versionName '1.4.6'
         multiDexEnabled true
     }
     buildTypes {

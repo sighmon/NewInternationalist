@@ -3,9 +3,6 @@ package au.com.newint.newinternationalist;
 import android.os.AsyncTask;
 import android.util.Log;
 
-import org.apache.commons.io.IOUtils;
-import org.apache.commons.io.output.NullOutputStream;
-
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
 import java.io.ByteArrayOutputStream;
@@ -107,7 +104,7 @@ public abstract class CacheStreamFactory {
                     return new PreloadReturn(null,null);
                 }
                 try {
-                    IOUtils.copy(inputStream, byteArrayOutputStream);
+                    copy(inputStream, byteArrayOutputStream);
                     inputStream.close();
                 } catch (IOException e) {
                     //e.printStackTrace();
@@ -306,13 +303,27 @@ public abstract class CacheStreamFactory {
         ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
         try {
             InputStream inputStream = this.createInputStream(startingAt, stoppingAt);
-            long c = IOUtils.copy(inputStream, byteArrayOutputStream);
+            if (inputStream == null) {
+                return null;
+            }
+            long c = copy(inputStream, byteArrayOutputStream);
             inputStream.close();
-            Helpers.debugLog("CacheStreamFactory", this+": IOUtils.copy processed "+c+" bytes");
+            Helpers.debugLog("CacheStreamFactory", this+": copy processed "+c+" bytes");
             return byteArrayOutputStream.toByteArray();
         } catch (IOException e) {
             Log.e("CacheStreamFactory", this+": IOException while reading stream to byte array");
         }
         return null;
+    }
+
+    private static long copy(InputStream inputStream, OutputStream outputStream) throws IOException {
+        byte[] buffer = new byte[8192];
+        long total = 0;
+        int count;
+        while ((count = inputStream.read(buffer)) != -1) {
+            outputStream.write(buffer, 0, count);
+            total += count;
+        }
+        return total;
     }
 }

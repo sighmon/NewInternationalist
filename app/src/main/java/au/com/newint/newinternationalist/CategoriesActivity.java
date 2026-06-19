@@ -141,8 +141,7 @@ public class CategoriesActivity extends AppCompatActivity {
                         }
                     }
                     if (finished) {
-                        loadingProgressDialog.dismiss();
-                        CategoriesFragment.adapter.loadCategories();
+                        finishRefresh();
                     }
                 }
 
@@ -151,6 +150,21 @@ public class CategoriesActivity extends AppCompatActivity {
 
                 }
             });
+        }
+    }
+
+    private void finishRefresh() {
+        if (isFinishing() || isDestroyed()) {
+            return;
+        }
+
+        if (loadingProgressDialog != null && loadingProgressDialog.isShowing()) {
+            loadingProgressDialog.dismiss();
+        }
+
+        Fragment fragment = getSupportFragmentManager().findFragmentById(R.id.container);
+        if (fragment instanceof CategoriesFragment) {
+            ((CategoriesFragment) fragment).reloadCategories();
         }
     }
 
@@ -202,11 +216,27 @@ public class CategoriesActivity extends AppCompatActivity {
             return rootView;
         }
 
+        void reloadCategories() {
+            if (adapter != null && isAdded() && getView() != null) {
+                adapter.loadCategories();
+            }
+        }
+
+        @Override
+        public void onDestroyView() {
+            if (adapter != null) {
+                adapter.cancelLoad();
+            }
+            adapter = null;
+            super.onDestroyView();
+        }
+
         // Adapter for Categories RecyclerView
         public class CategoriesAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
             private static final int TYPE_HEADER = 0;
             private static final int TYPE_CATEGORY = 1;
+            private LoadCategoriesTask loadCategoriesTask;
 
             public CategoriesAdapter() {
 
@@ -216,10 +246,24 @@ public class CategoriesActivity extends AppCompatActivity {
             }
 
             public void loadCategories() {
+                if (!isAdded() || getView() == null) {
+                    return;
+                }
                 loadingProgressDialog.setTitle(getResources().getString(R.string.categories_loading_progress_title));
                 loadingProgressDialog.setMessage(getResources().getString(R.string.categories_loading_progress_message));
                 loadingProgressDialog.show();
-                new LoadCategoriesTask().execute();
+                if (loadCategoriesTask != null) {
+                    loadCategoriesTask.cancel(true);
+                }
+                loadCategoriesTask = new LoadCategoriesTask();
+                loadCategoriesTask.execute();
+            }
+
+            void cancelLoad() {
+                if (loadCategoriesTask != null) {
+                    loadCategoriesTask.cancel(true);
+                    loadCategoriesTask = null;
+                }
             }
 
             public class LoadCategoriesTask extends AsyncTask<Void, Void, Void> {
@@ -268,8 +312,15 @@ public class CategoriesActivity extends AppCompatActivity {
                     return null;
                 }
                 protected void onPostExecute(Void unused) {
+                    loadCategoriesTask = null;
+                    if (!isAdded() || getView() == null) {
+                        return;
+                    }
+
                     // After loading finishes dismiss the loading dialog
-                    loadingProgressDialog.dismiss();
+                    if (loadingProgressDialog.isShowing()) {
+                        loadingProgressDialog.dismiss();
+                    }
 
                     if (sectionsList != null && sectionsList.size() > 0) {
                         recList.setVisibility(View.VISIBLE);
@@ -279,6 +330,13 @@ public class CategoriesActivity extends AppCompatActivity {
                         emptyList.setVisibility(View.VISIBLE);
                     }
                     notifyDataSetChanged();
+                }
+
+                @Override
+                protected void onCancelled() {
+                    if (loadCategoriesTask == this) {
+                        loadCategoriesTask = null;
+                    }
                 }
             }
 
