@@ -69,6 +69,10 @@ import au.com.newint.newinternationalist.util.SkuDetails;
 
 public class MainActivity extends StorageActivity {
 
+    @Override protected void onStorageDirectoryChanged() {
+        recreate();
+    }
+
     static boolean newIssueAdded = false;
 
     static Context applicationContext;

@@ -44,6 +44,16 @@ public enum Publisher {
     final CacheStreamFactory issuesJSONCacheStreamFactory;
 
     ArrayList<Issue> issuesList;
+    private volatile LibraryCache libraryCache;
+
+    private static final class LibraryCache {
+        final File directory;
+        final ArrayList<Issue> issues;
+        LibraryCache(File directory, ArrayList<Issue> issues) {
+            this.directory = directory;
+            this.issues = issues;
+        }
+    }
 
     ArrayList <UpdateListener> listeners = new ArrayList <UpdateListener> ();
 
@@ -169,20 +179,17 @@ public enum Publisher {
     }
 
     public ArrayList<Issue> getIssuesFromFilesystem() {
-
-        if (issuesList == null) {
-            File dir = Helpers.getStorageDirectory();
-            issuesList = buildIssuesFromDir(dir);
-            Collections.sort(issuesList, new Comparator<Issue>() {
-                @Override
-                public int compare(Issue lhs, Issue rhs) {
-                    return rhs.getRelease().compareTo(lhs.getRelease());
-                }
-            });
+        File directory = Helpers.getStorageDirectory();
+        LibraryCache cached = libraryCache;
+        // Existing download/delete code invalidates the public issuesList field.
+        if (cached == null || cached.issues != issuesList || !directory.equals(cached.directory)) {
+            ArrayList<Issue> loaded = buildIssuesFromDir(directory);
+            Collections.sort(loaded, (lhs, rhs) -> rhs.getRelease().compareTo(lhs.getRelease()));
+            cached = new LibraryCache(directory, loaded);
+            issuesList = loaded;
+            libraryCache = cached;
         }
-
-        return issuesList;
-
+        return cached.issues;
     }
 
     public static ArrayList<Issue> buildIssuesFromDir (File dir) {

@@ -22,6 +22,10 @@ import java.util.ArrayList;
 
 public class MagazineArchiveActivity extends StorageActivity {
 
+    @Override protected void onStorageDirectoryChanged() {
+        recreate();
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         savedInstanceState = storageState(savedInstanceState);

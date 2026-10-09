@@ -21,6 +21,7 @@ import java.io.OutputStream;
 public class ThumbnailCacheStreamFactory extends CacheStreamFactory {
 
     File cacheFile;
+    private String relativePath;
     CacheStreamFactory source;
     int width;
     int height = -1;
@@ -41,6 +42,7 @@ public class ThumbnailCacheStreamFactory extends CacheStreamFactory {
         }
         String imageForSizeFilename = FilenameUtils.removeExtension(baseImageFilename) + "_" + width + "_" + fileExtension;
         cacheFile = new File(CacheFileBase.getParent(),imageForSizeFilename);
+        relativePath = StorageDirectories.relativePath(cacheFile);
 
     }
 
@@ -61,10 +63,12 @@ public class ThumbnailCacheStreamFactory extends CacheStreamFactory {
         }
         String imageForSizeFilename = FilenameUtils.removeExtension(baseImageFilename) + "_" + width + "x" + height + "_" + fileExtension;
         cacheFile = new File(CacheFileBase.getParent(),imageForSizeFilename);
+        relativePath = StorageDirectories.relativePath(cacheFile);
     }
 
     @Override
     protected InputStream createCacheInputStream() {
+        File cacheFile = StorageDirectories.currentFile(this.cacheFile, relativePath);
         // does the cache file exist?
         // if no, make it
         Helpers.debugLog("ThumbnailCSF", "createCacheInputStream ["+cacheFile.getName()+"]");
@@ -111,6 +115,7 @@ public class ThumbnailCacheStreamFactory extends CacheStreamFactory {
                 // Save to filesystem
                 FileOutputStream fileOutputStream = null;
                 try {
+                    cacheFile.getParentFile().mkdirs();
                     fileOutputStream = new FileOutputStream(cacheFile);
                     // with JPEG, 100% generates files larger than uncompressed
                     scaledImage.compress(Bitmap.CompressFormat.JPEG, 90, fileOutputStream);
@@ -147,7 +152,7 @@ public class ThumbnailCacheStreamFactory extends CacheStreamFactory {
 
     @Override
     protected void invalidateCache() {
-        cacheFile.delete();
+        StorageDirectories.currentFile(cacheFile, relativePath).delete();
         source.invalidate();
     }
 }

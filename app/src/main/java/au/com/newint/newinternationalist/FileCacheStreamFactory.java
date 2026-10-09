@@ -23,6 +23,7 @@ public class FileCacheStreamFactory extends CacheStreamFactory{
     }
 
     private final File cacheFile;
+    private final String relativePath;
 
     FileCacheStreamFactory(File cacheFile, CacheStreamFactory fallback) {
         this(cacheFile,fallback,null);
@@ -32,6 +33,7 @@ public class FileCacheStreamFactory extends CacheStreamFactory{
         super(fallback, name==null?"file":name);
 
         this.cacheFile = cacheFile;
+        this.relativePath = StorageDirectories.relativePath(cacheFile);
     }
 
     static FileCacheStreamFactory createIfNecessary(File cacheFile, CacheStreamFactory fallback) {
@@ -60,13 +62,19 @@ public class FileCacheStreamFactory extends CacheStreamFactory{
         return fileCacheStreamFactory;
     }
 
+    File currentFile() {
+        return StorageDirectories.currentFile(cacheFile, relativePath);
+    }
+
     @Override
     public String toString() {
+        File cacheFile = currentFile();
         return "FileCacheStreamFactory["+cacheFile.getName()+(cacheFile.exists()?":"+cacheFile.length():":missing")+"]";
     }
 
     @Override
     protected InputStream createCacheInputStream() {
+        File cacheFile = currentFile();
 
         //TODO: set a flag on completion, now that FileCSF's should be shared... but what to do when it's incomplete? block?
 
@@ -117,9 +125,12 @@ public class FileCacheStreamFactory extends CacheStreamFactory{
 
     @Override
     protected OutputStream createCacheOutputStream() {
+        File cacheFile = currentFile();
         Helpers.debugLog("FileCacheStreamFactory("+cacheFile.getName()+")", "createCacheOutputStream()");
 
         try {
+            File parent = cacheFile.getParentFile();
+            if (!parent.isDirectory() && !parent.mkdirs()) return null;
             return new PartialFileOutputStream(cacheFile);
         } catch (FileNotFoundException e) {
             Log.e("FileCacheStreamFactory", "error creating cache file");
@@ -129,6 +140,7 @@ public class FileCacheStreamFactory extends CacheStreamFactory{
 
     @Override
     protected void invalidateCache() {
+        File cacheFile = currentFile();
         try {
             Helpers.debugLog("FileCacheStreamFactory:"+this.hashCode(), "deleting cache file: "+cacheFile.getCanonicalPath());
         } catch (IOException e) {

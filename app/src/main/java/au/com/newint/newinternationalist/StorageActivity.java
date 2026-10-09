@@ -15,6 +15,13 @@ public abstract class StorageActivity extends AppCompatActivity {
     private static final String ORIGINAL_STATE = "storage.originalState";
     private boolean contentReady;
     private Bundle originalState;
+    private java.io.File displayedDirectory;
+    private final Runnable storageChanged = () -> {
+        if (contentReady && !StorageDirectories.get().equals(displayedDirectory)) {
+            displayedDirectory = StorageDirectories.get();
+            onStorageDirectoryChanged();
+        }
+    };
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable checkStorage = new Runnable() {
         @Override public void run() {
@@ -23,6 +30,9 @@ public abstract class StorageActivity extends AppCompatActivity {
             else handler.postDelayed(this, 100);
         }
     };
+
+    // Detail screens retain the opened article/issue if its card disappears.
+    protected void onStorageDirectoryChanged() { }
 
     protected Bundle storageState(Bundle state) {
         return state != null && state.getBoolean(WAITING) ? state.getBundle(ORIGINAL_STATE) : state;
@@ -35,6 +45,7 @@ public abstract class StorageActivity extends AppCompatActivity {
     @Override protected void onCreate(Bundle state) {
         originalState = state;
         contentReady = StorageDirectories.isReady();
+        if (contentReady) displayedDirectory = StorageDirectories.get();
         super.onCreate(contentReady ? state : null);
         if (!contentReady) {
             FrameLayout loading = new FrameLayout(this);
@@ -61,9 +72,15 @@ public abstract class StorageActivity extends AppCompatActivity {
     @Override protected void onResume() {
         super.onResume();
         if (!contentReady) handler.post(checkStorage);
+        else {
+            StorageDirectories.addListener(storageChanged);
+            storageChanged.run();
+            StorageDirectories.refresh(this);
+        }
     }
 
     @Override protected void onPause() {
+        StorageDirectories.removeListener(storageChanged);
         handler.removeCallbacks(checkStorage);
         super.onPause();
     }

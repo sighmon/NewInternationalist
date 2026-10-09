@@ -138,18 +138,7 @@ public class SettingsActivity extends PreferenceActivity {
                         message = R.string.move_storage_failed_no_space_dialog_message;
                         title = R.string.move_storage_failed_no_space_dialog_title;
                     } else {
-                        // Keep the source intact: existing cache objects can still reference it
-                        // until restart, and a failed copy must not lose downloaded magazines.
-                        if (!source.equals(destination)) {
-                            org.apache.commons.io.FileUtils.copyDirectory(source, destination);
-                        }
-                        success = PreferenceManager.getDefaultSharedPreferences(context).edit()
-                                .putBoolean(context.getString(R.string.use_external_storage), external).commit();
-                        if (!success) {
-                            // commit() updates memory even when the disk write fails.
-                            PreferenceManager.getDefaultSharedPreferences(context).edit()
-                                    .putBoolean(context.getString(R.string.use_external_storage), !external).commit();
-                        }
+                        success = StorageMigration.copyAndRecord(context, source, destination, external);
                         if (success) {
                             message = R.string.move_storage_success_dialog_message;
                             title = R.string.move_storage_success_dialog_title;
