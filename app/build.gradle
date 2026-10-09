@@ -2,17 +2,17 @@ apply plugin: 'com.android.application'
 apply plugin: 'com.google.firebase.crashlytics'
 
 android {
-    compileSdkVersion 36
+    compileSdkVersion 37
     useLibrary 'org.apache.http.legacy'
     useLibrary 'android.test.base', false
     useLibrary 'android.test.runner', false
     defaultConfig {
         testInstrumentationRunner "android.test.InstrumentationTestRunner"
         applicationId "au.com.newint.newinternationalist"
-        minSdkVersion 23
-        targetSdkVersion 36
-        versionCode 107
-        versionName '1.4.6'
+        minSdkVersion 24
+        targetSdkVersion 37
+        versionCode 108
+        versionName '1.4.7'
     }
     buildTypes {
         release {
@@ -41,22 +41,22 @@ android {
 
 dependencies {
     implementation fileTree(include: ['*.jar'], dir: 'libs')
-    implementation 'androidx.appcompat:appcompat:1.7.1'
+    implementation 'androidx.appcompat:appcompat:1.8.0'
     implementation 'androidx.mediarouter:mediarouter:1.8.1'
     implementation 'androidx.cardview:cardview:1.0.0'
     implementation 'androidx.recyclerview:recyclerview:1.4.0'
     implementation 'androidx.legacy:legacy-support-v4:1.0.0'
     implementation 'com.google.code.gson:gson:2.14.0'
     implementation 'commons-io:commons-io:2.22.0'
-    implementation 'com.google.android.gms:play-services-base:18.10.0'
+    implementation 'com.google.android.gms:play-services-base:18.11.0'
     implementation 'com.google.android.gms:play-services-analytics:18.1.1'
     implementation 'com.google.firebase:firebase-core:21.1.1'
-    implementation 'com.google.firebase:firebase-crashlytics:20.0.6'
-    implementation 'com.google.firebase:firebase-messaging:25.1.0'
+    implementation 'com.google.firebase:firebase-crashlytics:21.0.0'
+    implementation 'com.google.firebase:firebase-messaging:26.0.0'
     implementation 'com.google.firebase:firebase-appindexing:20.0.0'
     implementation 'com.android.billingclient:billing:9.1.0'
-    implementation 'com.google.guava:guava:33.6.0-jre'
-    implementation 'com.google.firebase:firebase-analytics:23.2.0'
+    implementation 'com.google.guava:guava:33.7.2-jre'
+    implementation 'com.google.firebase:firebase-analytics:24.0.0'
 }
 
 apply plugin: 'com.google.gms.google-services'

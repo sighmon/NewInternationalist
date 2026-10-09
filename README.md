@@ -7,6 +7,18 @@ New Internationalist Magazine for Android devices.
 
 Read about it at [digital.newint.com.au/android](https://digital.newint.com.au/android)
 
+## Building
+
+Gradle requires a local JetBrains JDK 25, as bundled with Android Studio.
+The daemon version is configured in `gradle/gradle-daemon-jvm.properties`.
+For terminal builds on macOS, select the bundled runtime explicitly:
+
+```sh
+JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home" ./gradlew assembleDebug
+```
+
+On other systems, set `JAVA_HOME` to your JetBrains JDK 25 installation.
+
 ## Features
 * Read New Internationalist magazines on Android devices.
 * Download full magazines for off-line reading.
