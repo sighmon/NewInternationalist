@@ -9,7 +9,6 @@ import android.os.AsyncTask;
 import android.os.Bundle;
 import androidx.fragment.app.Fragment;
 import androidx.core.view.MenuItemCompat;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import android.text.Html;
@@ -29,7 +28,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 
-public class SearchActivity extends AppCompatActivity {
+public class SearchActivity extends StorageActivity {
 
     static String searchQuery;
     static ArrayList<Issue> issuesArray;
@@ -39,7 +38,9 @@ public class SearchActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        savedInstanceState = storageState(savedInstanceState);
         super.onCreate(savedInstanceState);
+        if (!isStorageReadyForActivity()) return;
         setContentView(R.layout.activity_search);
         if (savedInstanceState == null) {
             getSupportFragmentManager().beginTransaction()

@@ -1,7 +1,6 @@
 package au.com.newint.newinternationalist;
 
 import android.app.ProgressDialog;
-import android.content.DialogInterface;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.preference.EditTextPreference;
@@ -27,20 +26,18 @@ import java.util.Map;
  */
 public class SettingsActivity extends PreferenceActivity {
 
-    static ProgressDialog progressDialog;
-
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
         // Display the fragment as the main content.
-        getFragmentManager().beginTransaction()
-                .replace(android.R.id.content, new SettingsFragment())
-                .commit();
+        if (savedInstanceState == null) {
+            getFragmentManager().beginTransaction()
+                    .replace(android.R.id.content, new SettingsFragment())
+                    .commit();
+        }
 
         PreferenceManager.setDefaultValues(this, R.xml.preferences, false);
-
-        progressDialog = new ProgressDialog(this);
     }
 
     /*** App Preferences Fragment ***/
@@ -51,11 +48,27 @@ public class SettingsActivity extends PreferenceActivity {
 
             // Load the preferences from an XML resource
             addPreferencesFromResource(R.xml.preferences);
+            setRetainInstance(true);
+            findPreference(getString(R.string.use_external_storage)).setOnPreferenceChangeListener((preference, value) -> {
+                if (busy) return false;
+                final boolean external = (Boolean) value;
+                new AlertDialog.Builder(getActivity())
+                        .setTitle(R.string.move_storage_question_dialog_title)
+                        .setMessage(R.string.move_storage_question_dialog_message)
+                        .setPositiveButton(R.string.move_storage_dialog_ok_button,
+                                (dialog, which) -> migrate(external))
+                        .setNegativeButton(R.string.move_storage_dialog_cancel_button, null)
+                        .show();
+                // Persist only after the background copy succeeds.
+                return false;
+            });
 
         }
         @Override
         public void onResume() {
             super.onResume();
+            resumed = true;
+            renderMigration();
 
             // Send Google Analytics if the user allows it
             Helpers.sendGoogleAnalytics(getResources().getString(R.string.title_activity_settings));
@@ -78,6 +91,10 @@ public class SettingsActivity extends PreferenceActivity {
         @Override
         public void onPause() {
             getPreferenceManager().getSharedPreferences().unregisterOnSharedPreferenceChangeListener(this);
+            resumed = false;
+            dismissProgress();
+            if (resultDialog != null) resultDialog.dismiss();
+            resultDialog = null;
             super.onPause();
         }
 
@@ -90,118 +107,104 @@ public class SettingsActivity extends PreferenceActivity {
                 pref.setSummary(editTextPref.getText());
             }
 
-            // If preference change is to external storage, move directory over.
-            String externalStorageKey = MainActivity.applicationContext.getResources().getString(R.string.use_external_storage);
-            if (key.equals(externalStorageKey)) {
-                // Get user choice of storage location
-                final boolean userRequestsExternalStorage = Helpers.getFromPrefs(externalStorageKey, false);
-                final File originalDir = Helpers.getStorageDirectory(!userRequestsExternalStorage);
-                final File destinationDir = Helpers.getStorageDirectory(userRequestsExternalStorage);
+        }
 
-                // Alert user to tell them how it went
-                final AlertDialog.Builder builder = new AlertDialog.Builder(getActivity());
+        private boolean busy;
+        private boolean resumed;
+        private int resultMessage;
+        private int resultTitle;
+        private boolean succeeded;
+        private ProgressDialog progress;
+        private AlertDialog resultDialog;
+        private final android.os.Handler main = new android.os.Handler(android.os.Looper.getMainLooper());
 
-                if (originalDir.equals(destinationDir)) {
-                    // No external storage.
-                    Helpers.debugLog("MoveStorage", "No external storage!");
-                    resetPreference(key, !userRequestsExternalStorage);
-                    builder.setMessage(R.string.move_storage_no_external_dialog_message).setTitle(R.string.move_storage_no_external_dialog_title);
-                    builder.setPositiveButton(R.string.move_storage_dialog_ok_button, new DialogInterface.OnClickListener() {
-                        public void onClick(DialogInterface dialog, int id) {
-                            // User clicked OK button
-                        }
-                    });
-                    AlertDialog dialog = builder.create();
-                    dialog.show();
-
-                } else {
-                    // Check if there's space available
-                    float spaceNeeded = Helpers.directorySize(originalDir) / 1024 / 1024;
-                    float destinationSpaceAvailable = Helpers.bytesAvailable(destinationDir) / 1024 / 1024;
-                    Helpers.debugLog("MoveStorage", "Space needed: " + spaceNeeded + "MB. Space available: " + destinationSpaceAvailable + "MB.");
-                    boolean spaceAvailable = destinationSpaceAvailable > spaceNeeded;
-
-                    if (spaceAvailable) {
-                        // Move magazine data
-                        progressDialog.setTitle(getResources().getString(R.string.move_directory_progress_title));
-                        progressDialog.setMessage(getResources().getString(R.string.move_directory_progress_message));
-                        progressDialog.show();
-                        builder.setMessage(R.string.move_storage_question_dialog_message).setTitle(R.string.move_storage_question_dialog_title);
-                        builder.setPositiveButton(R.string.move_storage_dialog_ok_button, new DialogInterface.OnClickListener() {
-                            public void onClick(DialogInterface dialogInterface, int id) {
-                                // User clicked OK button
-                                boolean moveSuccessful = Helpers.moveDirectoryToDirectory(originalDir, destinationDir);
-                                if (moveSuccessful) {
-                                    // Send success alert
-                                    progressDialog.dismiss();
-                                    Helpers.debugLog("MoveStorage", "Move successful!");
-                                    AlertDialog.Builder successBuilder = new AlertDialog.Builder(getActivity());
-                                    successBuilder.setMessage(R.string.move_storage_success_dialog_message).setTitle(R.string.move_storage_success_dialog_title);
-                                    successBuilder.setPositiveButton(R.string.move_storage_dialog_ok_button, new DialogInterface.OnClickListener() {
-                                        public void onClick(DialogInterface dialog, int id) {
-                                            // User clicked OK button
-                                            // Restart app
-                                            Helpers.restartApp(getActivity());
-                                        }
-                                    });
-                                    AlertDialog dialog = successBuilder.create();
-                                    dialog.show();
-
-                                } else {
-                                    // Failed to move files, so reset pref back
-                                    resetPreference(key, !userRequestsExternalStorage);
-                                    progressDialog.dismiss();
-
-                                    // Send failure alert
-                                    Helpers.debugLog("MoveStorage", "FAILED TO MOVE FILES!");
-                                    builder.setMessage(R.string.move_storage_failed_dialog_message).setTitle(R.string.move_storage_failed_dialog_title);
-                                    builder.setPositiveButton(R.string.move_storage_dialog_ok_button, new DialogInterface.OnClickListener() {
-                                        public void onClick(DialogInterface dialog, int id) {
-                                            // User clicked OK button
-                                        }
-                                    });
-                                    AlertDialog dialog = builder.create();
-                                    dialog.show();
-                                }
-                            }
-                        });
-                        builder.setNegativeButton(R.string.move_storage_dialog_cancel_button, new DialogInterface.OnClickListener() {
-                            public void onClick(DialogInterface dialog, int id) {
-                                // User clicked Cancel button
-                                progressDialog.dismiss();
-                                resetPreference(key, !userRequestsExternalStorage);
-                            }
-                        });
-                        AlertDialog dialog = builder.create();
-                        dialog.show();
-
+        // The preference must reach disk before offering to restart; this runs on IO.
+        @android.annotation.SuppressLint("ApplySharedPref")
+        private void migrate(boolean external) {
+            busy = true;
+            renderMigration();
+            final android.content.Context context = getActivity().getApplicationContext();
+            StorageDirectories.IO.execute(() -> {
+                int message = R.string.move_storage_failed_dialog_message;
+                int title = R.string.move_storage_failed_dialog_title;
+                boolean success = false;
+                try {
+                    File source = Helpers.getStorageDirectory();
+                    File destination = Helpers.getStorageDirectory(external);
+                    if (source.equals(destination) && external) {
+                        message = R.string.move_storage_no_external_dialog_message;
+                        title = R.string.move_storage_no_external_dialog_title;
+                    } else if (!source.equals(destination) && Helpers.bytesAvailable(destination) <= Helpers.directorySize(source)) {
+                        message = R.string.move_storage_failed_no_space_dialog_message;
+                        title = R.string.move_storage_failed_no_space_dialog_title;
                     } else {
-                        // No space available, so switch pref back...
-                        resetPreference(key, !userRequestsExternalStorage);
-
-                        // Send failure alert
-                        Helpers.debugLog("MoveStorage", "No space available!");
-                        builder.setMessage(R.string.move_storage_failed_no_space_dialog_message + " Space needed: " + spaceNeeded + "MB. Space available: " + destinationSpaceAvailable + "MB.").setTitle(R.string.move_storage_failed_no_space_dialog_title);
-                        builder.setPositiveButton(R.string.move_storage_dialog_ok_button, new DialogInterface.OnClickListener() {
-                            public void onClick(DialogInterface dialog, int id) {
-                                // User clicked OK button
-                            }
-                        });
-                        AlertDialog dialog = builder.create();
-                        dialog.show();
+                        // Keep the source intact: existing cache objects can still reference it
+                        // until restart, and a failed copy must not lose downloaded magazines.
+                        if (!source.equals(destination)) {
+                            org.apache.commons.io.FileUtils.copyDirectory(source, destination);
+                        }
+                        success = PreferenceManager.getDefaultSharedPreferences(context).edit()
+                                .putBoolean(context.getString(R.string.use_external_storage), external).commit();
+                        if (!success) {
+                            // commit() updates memory even when the disk write fails.
+                            PreferenceManager.getDefaultSharedPreferences(context).edit()
+                                    .putBoolean(context.getString(R.string.use_external_storage), !external).commit();
+                        }
+                        if (success) {
+                            message = R.string.move_storage_success_dialog_message;
+                            title = R.string.move_storage_success_dialog_title;
+                        }
                     }
+                } catch (Exception e) {
+                    android.util.Log.e("MoveStorage", "Storage migration failed", e);
+                }
+                final int completedMessage = message;
+                final int completedTitle = title;
+                final boolean completedSuccessfully = success;
+                main.post(() -> {
+                    busy = false;
+                    resultMessage = completedMessage;
+                    resultTitle = completedTitle;
+                    succeeded = completedSuccessfully;
+                    renderMigration();
+                });
+            });
+        }
+
+        private void renderMigration() {
+            if (!resumed || getActivity() == null || getActivity().isFinishing()) return;
+            findPreference(getString(R.string.use_external_storage)).setEnabled(!busy && !succeeded);
+            if (busy) {
+                if (progress == null) {
+                    progress = new ProgressDialog(getActivity());
+                    progress.setTitle(R.string.move_directory_progress_title);
+                    progress.setMessage(getString(R.string.move_directory_progress_message));
+                    progress.setCancelable(false);
+                    progress.show();
+                }
+            } else {
+                dismissProgress();
+                if (resultMessage != 0 && resultDialog == null) {
+                    resultDialog = new AlertDialog.Builder(getActivity())
+                            .setTitle(resultTitle).setMessage(resultMessage)
+                            .setCancelable(!succeeded)
+                            .setPositiveButton(R.string.move_storage_dialog_ok_button, (dialog, which) -> {
+                                resultMessage = 0;
+                                resultDialog = null;
+                                if (succeeded) Helpers.restartApp(getActivity());
+                            }).create();
+                    resultDialog.setOnCancelListener(dialog -> {
+                        resultMessage = 0;
+                        resultDialog = null;
+                    });
+                    resultDialog.show();
                 }
             }
         }
 
-        public void resetPreference(String key, boolean originalSetting) {
-            getPreferenceManager().getSharedPreferences().unregisterOnSharedPreferenceChangeListener(this);
-            Helpers.saveToPrefs(key, originalSetting);
-            getPreferenceManager().getSharedPreferences().registerOnSharedPreferenceChangeListener(this);
-
-            // Reset switch back in the UI
-            setPreferenceScreen(null);
-            addPreferencesFromResource(R.xml.preferences);
+        private void dismissProgress() {
+            if (progress != null) progress.dismiss();
+            progress = null;
         }
     }
 }

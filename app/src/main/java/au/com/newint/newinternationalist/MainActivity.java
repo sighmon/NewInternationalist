@@ -18,7 +18,6 @@ import android.preference.PreferenceManager;
 import androidx.fragment.app.Fragment;
 import androidx.core.view.MenuItemCompat;
 import androidx.appcompat.app.AlertDialog;
-import androidx.appcompat.app.AppCompatActivity;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.Menu;
@@ -68,7 +67,7 @@ import au.com.newint.newinternationalist.util.SkuDetails;
 //import au.com.newint.newinternationalist.util.RegistrationIntentService;
 
 
-public class MainActivity extends AppCompatActivity {
+public class MainActivity extends StorageActivity {
 
     static boolean newIssueAdded = false;
 
@@ -90,6 +89,7 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (!isStorageReadyForActivity()) return;
 
         // Send Google Analytics if the user allows it
         Helpers.sendGoogleAnalytics(getResources().getString(R.string.home_title));
@@ -110,7 +110,9 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        savedInstanceState = storageState(savedInstanceState);
         super.onCreate(savedInstanceState);
+        if (!isStorageReadyForActivity()) return;
 
         // Crash reporting example
 //        Helpers.crashLog("Newint crash log test.");
@@ -132,7 +134,7 @@ public class MainActivity extends AppCompatActivity {
         PreferenceManager.setDefaultValues(this, R.xml.preferences, false);
 
         // Handle deep link
-        onNewIntent(getIntent());
+        handleIntent(getIntent());
 
         // Setup in-app billing
         mHelper = Helpers.setupIabHelper(this);
@@ -240,7 +242,14 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    @Override
     protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        if (isStorageReadyForActivity()) handleIntent(intent);
+    }
+
+    private void handleIntent(Intent intent) {
         String action = intent.getAction();
         String data = intent.getDataString();
         Bundle extras = intent.getExtras();

@@ -4,7 +4,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -21,11 +20,13 @@ import android.widget.GridView;
 import java.util.ArrayList;
 
 
-public class MagazineArchiveActivity extends AppCompatActivity {
+public class MagazineArchiveActivity extends StorageActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        savedInstanceState = storageState(savedInstanceState);
         super.onCreate(savedInstanceState);
+        if (!isStorageReadyForActivity()) return;
         setContentView(R.layout.activity_magazine_archive);
         if (savedInstanceState == null) {
             getSupportFragmentManager().beginTransaction()
@@ -37,6 +38,7 @@ public class MagazineArchiveActivity extends AppCompatActivity {
     @Override
     public void onResume() {
         super.onResume();
+        if (!isStorageReadyForActivity()) return;
 
         // Send Google Analytics if the user allows it
         Helpers.sendGoogleAnalytics(getResources().getString(R.string.title_activity_magazine_archive));

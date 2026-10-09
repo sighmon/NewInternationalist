@@ -11,7 +11,6 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.MenuItemCompat;
 import androidx.fragment.app.Fragment;
 import androidx.appcompat.app.AlertDialog;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import android.text.Html;
@@ -41,7 +40,7 @@ import au.com.newint.newinternationalist.util.Purchase;
 //import android.support.v7.app.ActionBarActivity;
 
 
-public class TableOfContentsActivity extends AppCompatActivity {
+public class TableOfContentsActivity extends StorageActivity {
 
     static Issue issue;
     static IabHelper mHelper;
@@ -62,6 +61,7 @@ public class TableOfContentsActivity extends AppCompatActivity {
     @Override
     public void onResume() {
         super.onResume();
+        if (!isStorageReadyForActivity()) return;
 
         // Send Google Analytics if the user allows it
         Helpers.sendGoogleAnalytics(issue.getNumber() + " - " + issue.getTitle());
@@ -69,7 +69,9 @@ public class TableOfContentsActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        savedInstanceState = storageState(savedInstanceState);
         super.onCreate(savedInstanceState);
+        if (!isStorageReadyForActivity()) return;
         WindowCompat.setDecorFitsSystemWindows(getWindow(), true);
         setContentView(R.layout.activity_table_of_contents);
         final Fragment tableOfContentsFragment = new TableOfContentsFragment();

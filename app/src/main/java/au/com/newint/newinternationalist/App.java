@@ -37,6 +37,12 @@ public class App extends Application {
         MainActivity.applicationContext = getApplicationContext();
         MainActivity.applicationResources = getResources();
 
+        StorageDirectories.initialize(this);
+        if (BuildConfig.DEBUG) {
+            android.os.StrictMode.setThreadPolicy(new android.os.StrictMode.ThreadPolicy.Builder()
+                    .detectDiskReads().detectDiskWrites().detectNetwork().penaltyLog().build());
+        }
+
         MyFirebaseMessagingService.createNotificationChannel(this);
         Helpers.syncPushRegistration();
 

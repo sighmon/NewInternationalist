@@ -191,4 +191,5 @@
     <string name="default_font_size">Default font size</string>
     <string name="change_font_size">Change font size</string>
 
+    <string name="storage_retry">Storage unavailable. Tap to retry.</string>
 </resources>

@@ -4,7 +4,10 @@ apply plugin: 'com.google.firebase.crashlytics'
 android {
     compileSdkVersion 36
     useLibrary 'org.apache.http.legacy'
+    useLibrary 'android.test.base', false
+    useLibrary 'android.test.runner', false
     defaultConfig {
+        testInstrumentationRunner "android.test.InstrumentationTestRunner"
         applicationId "au.com.newint.newinternationalist"
         minSdkVersion 23
         targetSdkVersion 36

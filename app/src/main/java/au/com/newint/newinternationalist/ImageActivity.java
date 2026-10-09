@@ -3,7 +3,6 @@ package au.com.newint.newinternationalist;
 import android.content.Intent;
 
 import androidx.fragment.app.Fragment;
-import androidx.appcompat.app.AppCompatActivity;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.Menu;
@@ -13,7 +12,7 @@ import android.view.ViewGroup;
 import android.webkit.WebView;
 
 
-public class ImageActivity extends AppCompatActivity {
+public class ImageActivity extends StorageActivity {
 
     static String url;
     static Article article;
@@ -21,7 +20,9 @@ public class ImageActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        savedInstanceState = storageState(savedInstanceState);
         super.onCreate(savedInstanceState);
+        if (!isStorageReadyForActivity()) return;
         setContentView(R.layout.activity_image);
         if (savedInstanceState == null) {
             getSupportFragmentManager().beginTransaction()
@@ -44,6 +45,7 @@ public class ImageActivity extends AppCompatActivity {
     @Override
     public void onResume() {
         super.onResume();
+        if (!isStorageReadyForActivity()) return;
 
         // Send Google Analytics if the user allows it
         String analyticsString = getResources().getString(R.string.title_activity_image);

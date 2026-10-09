@@ -17,7 +17,6 @@ import androidx.core.view.MenuItemCompat;
 import androidx.fragment.app.Fragment;
 import androidx.core.view.GestureDetectorCompat;
 import androidx.appcompat.app.AlertDialog;
-import androidx.appcompat.app.AppCompatActivity;
 import android.text.Html;
 import android.util.Log;
 import android.view.ContextThemeWrapper;
@@ -54,7 +53,7 @@ import au.com.newint.newinternationalist.util.Inventory;
 import au.com.newint.newinternationalist.util.Purchase;
 
 
-public class ArticleActivity extends AppCompatActivity {
+public class ArticleActivity extends StorageActivity {
 
     static Article article;
     static Issue issue;
@@ -67,7 +66,9 @@ public class ArticleActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        savedInstanceState = storageState(savedInstanceState);
         super.onCreate(savedInstanceState);
+        if (!isStorageReadyForActivity()) return;
         WindowCompat.setDecorFitsSystemWindows(getWindow(), true);
         setContentView(R.layout.activity_article);
         if (savedInstanceState == null) {
@@ -87,13 +88,14 @@ public class ArticleActivity extends AppCompatActivity {
     @Override
     public void onResume() {
         super.onResume();
+        if (!isStorageReadyForActivity()) return;
         article = getIntent().getParcelableExtra("article");
         issue = getIntent().getParcelableExtra("issue");
     }
 
     @Override
     public boolean dispatchTouchEvent(MotionEvent event) {
-        this.mDetector.onTouchEvent(event);
+        if (mDetector != null) mDetector.onTouchEvent(event);
         return super.dispatchTouchEvent(event);
     }
 

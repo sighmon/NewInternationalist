@@ -98,36 +98,12 @@ public class Helpers {
     }
 
     public static File getStorageDirectory() {
-        return getStorageDirectory(Helpers.getFromPrefs(MainActivity.applicationContext.getResources().getString(R.string.use_external_storage), false));
+        return StorageDirectories.get();
     }
 
+    // Explicit discovery is only used by background storage migrations.
     public static File getStorageDirectory(boolean userRequestsExternalStorage) {
-        File externalStorage = MainActivity.applicationContext.getExternalFilesDir(null);
-        boolean emulated = Environment.isExternalStorageEmulated();
-        boolean mounted = Environment.getExternalStorageState().equals(Environment.MEDIA_MOUNTED);
-
-        if (Build.VERSION.SDK_INT >= 21) {
-            // If API is >= 21 check to see if external SD card is present, not emulated and mounted
-            File[] externalFilesDirs = MainActivity.applicationContext.getExternalFilesDirs(null);
-            if (externalFilesDirs != null && externalFilesDirs.length > 0) {
-                for (File dir : externalFilesDirs) {
-                    if (dir != null && !Environment.isExternalStorageEmulated(dir) && Environment.getExternalStorageState(dir).equals(Environment.MEDIA_MOUNTED)) {
-                        emulated = false;
-                        mounted = true;
-                        externalStorage = dir;
-                        break;
-                    }
-                }
-            }
-        }
-
-        if (userRequestsExternalStorage && externalStorage != null && !emulated && mounted) {
-            // This device has external storage, so use that to store data
-            return externalStorage;
-        } else {
-            // This device doesn't have external storage, so use internal
-            return MainActivity.applicationContext.getFilesDir();
-        }
+        return StorageDirectories.resolve(MainActivity.applicationContext, userRequestsExternalStorage);
     }
 
     public static String getSiteURL() {

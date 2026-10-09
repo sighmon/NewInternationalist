@@ -1,5 +1,7 @@
 package au.com.newint.newinternationalist;
 
+import androidx.appcompat.app.AppCompatActivity;
+
 import android.app.ProgressDialog;
 import android.content.Intent;
 import android.graphics.Bitmap;
@@ -7,7 +9,6 @@ import android.os.Bundle;
 
 import androidx.fragment.app.Fragment;
 import androidx.appcompat.app.AlertDialog;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.cardview.widget.CardView;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -34,7 +35,7 @@ import java.util.Comparator;
 import java.util.List;
 
 
-public class SubscribeActivity extends AppCompatActivity {
+public class SubscribeActivity extends StorageActivity {
 
     static Billing mBilling;
     static List<ProductDetails> mProducts;
@@ -45,7 +46,9 @@ public class SubscribeActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        savedInstanceState = storageState(savedInstanceState);
         super.onCreate(savedInstanceState);
+        if (!isStorageReadyForActivity()) return;
         setContentView(R.layout.activity_subscribe);
         if (savedInstanceState == null) {
             getSupportFragmentManager().beginTransaction()
@@ -59,6 +62,7 @@ public class SubscribeActivity extends AppCompatActivity {
     @Override
     public void onResume() {
         super.onResume();
+        if (!isStorageReadyForActivity()) return;
 
         // Send Google Analytics if the user allows it
         Helpers.sendGoogleAnalytics(getResources().getString(R.string.title_activity_subscribe));

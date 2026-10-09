@@ -4,7 +4,6 @@ import android.content.Intent;
 import android.graphics.Bitmap;
 import androidx.fragment.app.Fragment;
 //import android.support.v7.app.ActionBarActivity;
-import androidx.appcompat.app.AppCompatActivity;
 import android.os.Bundle;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -26,14 +25,16 @@ import java.util.ArrayList;
 import java.util.Locale;
 
 
-public class CategoryActivity extends AppCompatActivity {
+public class CategoryActivity extends StorageActivity {
 
     static Category category;
     static ArrayList<Article> articles;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        savedInstanceState = storageState(savedInstanceState);
         super.onCreate(savedInstanceState);
+        if (!isStorageReadyForActivity()) return;
         setContentView(R.layout.activity_category);
 
         if (savedInstanceState == null) {
@@ -54,6 +55,7 @@ public class CategoryActivity extends AppCompatActivity {
     @Override
     public void onResume() {
         super.onResume();
+        if (!isStorageReadyForActivity()) return;
 
         // Send Google Analytics if the user allows it
         Helpers.sendGoogleAnalytics(category.getDisplayName() + " (" + getResources().getString(R.string.title_activity_category) + ")");

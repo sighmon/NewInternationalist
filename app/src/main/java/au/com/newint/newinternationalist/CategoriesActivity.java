@@ -9,7 +9,6 @@ import android.os.AsyncTask;
 import android.os.Bundle;
 import androidx.fragment.app.Fragment;
 import androidx.core.view.MenuItemCompat;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import android.view.ContextThemeWrapper;
@@ -28,7 +27,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 
-public class CategoriesActivity extends AppCompatActivity {
+public class CategoriesActivity extends StorageActivity {
 
     static ProgressDialog loadingProgressDialog;
     static public ArrayList<CategoriesFragment.Section> sectionsList;
@@ -38,7 +37,9 @@ public class CategoriesActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        savedInstanceState = storageState(savedInstanceState);
         super.onCreate(savedInstanceState);
+        if (!isStorageReadyForActivity()) return;
         setContentView(R.layout.activity_categories);
         if (savedInstanceState == null) {
             getSupportFragmentManager().beginTransaction()
@@ -59,6 +60,7 @@ public class CategoriesActivity extends AppCompatActivity {
     @Override
     public void onResume() {
         super.onResume();
+        if (!isStorageReadyForActivity()) return;
 
         // Send Google Analytics if the user allows it
         Helpers.sendGoogleAnalytics(getResources().getString(R.string.title_activity_categories));

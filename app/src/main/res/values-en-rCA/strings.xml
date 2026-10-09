@@ -6,4 +6,5 @@
     <string name="prompt_password">Your surname or password</string>
     <string name="error_incorrect_password">Sorry, your subscription number/username/email or surname/password were entered incorrectly or not what we have on file.</string>
 
+    <string name="storage_retry">Storage unavailable. Tap to retry.</string>
 </resources>
