@@ -60,9 +60,14 @@
     <string name="login_dialog_message_article_body">It doesn\'t look like you\'re a subscriber or if you are, perhaps your subscription has expired or you haven\'t logged in yet. What would you like to do?</string>
     <string name="login_dialog_ok_button">Login</string>
     <string name="login_dialog_cancel_button">Cancel</string>
-    <string name="no_internet_dialog_title_article_body">No internet?</string>
-    <string name="no_internet_dialog_message_article_body">The app doesn\'t seem to be able to connect to our server, do you have internet access there? You\'ll still be able to read articles that you\'ve already downloaded to your device.</string>
-    <string name="no_internet_dialog_ok_button">OK</string>
+    <string name="no_internet_dialog_title_article_body">Magazine server unavailable</string>
+    <string name="publisher_error">We couldn\'t reach the magazine server. It shuts down permanently in January 2027.</string>
+    <string name="no_internet_dialog_ok_button">Close</string>
+
+    <string name="support_notice_title">Did you know?</string>
+    <string name="support_end_message">App support and new issue downloads end in January 2027. Magazines you\'ve downloaded will stay on your device.</string>
+    <string name="support_notice_thanks">Thanks!</string>
+    <string name="support_notice_hide">Don\'t show again</string>
 
     <!-- Search -->
     <string name="search_hint">Search for an article</string>
@@ -153,10 +158,10 @@
     <string name="login_sign_up">Sign-up</string>
     <string name="login_help">Help/About/Contact us</string>
     <string name="preload_articles_failed_dialog_title">Error!</string>
-    <string name="preload_articles_failed_dialog_message">Do you have internet access? I\'m very sorry, but it looks like there\'s some trouble connecting with our server. You can either try again or send us an email to let us know.</string>
+    <string name="preload_articles_failed_dialog_message">@string/publisher_error</string>
     <string name="preload_articles_failed_dialog_email_subject">Android app error - preload articles failed...</string>
     <string name="preload_articles_dialog_email_body">Hi, the preload articles on the table of contents failed:</string>
-    <string name="login_error_server_error">Sorry, it looks like our server has a problem. Please try again later.</string>
+    <string name="login_error_server_error">@string/publisher_error</string>
     <string name="login_error_no_internet">It doesn\'t look like you have internet access.</string>
     <string name="categories_refresh">Reload articles for each category.</string>
     <string name="categories_no_items">When you read a magazine, the articles will be categorised here. To categorise all of the available articles from our website, tap the refresh button in the menu bar.</string>

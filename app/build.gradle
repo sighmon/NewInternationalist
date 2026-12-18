@@ -11,8 +11,8 @@ android {
         applicationId "au.com.newint.newinternationalist"
         minSdkVersion 24
         targetSdkVersion 37
-        versionCode 109
-        versionName '1.4.7'
+        versionCode 110
+        versionName '1.4.8'
     }
     buildTypes {
         release {
@@ -42,20 +42,20 @@ android {
 dependencies {
     implementation fileTree(include: ['*.jar'], dir: 'libs')
     implementation 'androidx.appcompat:appcompat:1.8.0'
-    implementation 'androidx.mediarouter:mediarouter:1.8.1'
+    implementation 'androidx.mediarouter:mediarouter:1.9.1'
     implementation 'androidx.cardview:cardview:1.0.0'
     implementation 'androidx.recyclerview:recyclerview:1.4.0'
     implementation 'androidx.legacy:legacy-support-v4:1.0.0'
-    implementation 'com.google.code.gson:gson:2.14.0'
+    implementation 'com.google.code.gson:gson:2.15.0'
     implementation 'commons-io:commons-io:2.22.0'
-    implementation 'com.google.android.gms:play-services-base:18.11.0'
+    implementation 'com.google.android.gms:play-services-base:18.11.1'
     implementation 'com.google.android.gms:play-services-analytics:18.1.1'
     implementation 'com.google.firebase:firebase-core:21.1.1'
-    implementation 'com.google.firebase:firebase-crashlytics:21.0.0'
-    implementation 'com.google.firebase:firebase-messaging:26.0.0'
+    implementation 'com.google.firebase:firebase-crashlytics:21.1.1'
+    implementation 'com.google.firebase:firebase-messaging:26.0.3'
     implementation 'com.google.firebase:firebase-appindexing:20.0.0'
-    implementation 'com.android.billingclient:billing:9.1.0'
-    implementation 'com.google.guava:guava:33.7.2-jre'
+    implementation 'com.android.billingclient:billing:9.2.1'
+    implementation 'com.google.guava:guava:33.8.0-jre'
     implementation 'com.google.firebase:firebase-analytics:24.0.0'
 }
 

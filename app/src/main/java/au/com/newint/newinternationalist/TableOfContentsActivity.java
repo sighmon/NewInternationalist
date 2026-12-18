@@ -430,7 +430,7 @@ public class TableOfContentsActivity extends StorageActivity {
                         Activity alertActivity = getActivity();
                         if (alertActivity != null) {
                             AlertDialog.Builder builder = new AlertDialog.Builder(alertActivity);
-                            builder.setMessage(R.string.no_internet_dialog_message_article_body).setTitle(R.string.no_internet_dialog_title_article_body);
+                            builder.setMessage(R.string.publisher_error).setTitle(R.string.no_internet_dialog_title_article_body);
                             builder.setNegativeButton(R.string.no_internet_dialog_ok_button, new DialogInterface.OnClickListener() {
                                 public void onClick(DialogInterface dialog, int id) {
                                     // User cancelled the dialog

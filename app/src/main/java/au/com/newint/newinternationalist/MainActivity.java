@@ -2,11 +2,13 @@ package au.com.newint.newinternationalist;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.Dialog;
 import android.app.SearchManager;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.res.Resources;
 import android.graphics.Bitmap;
@@ -15,6 +17,7 @@ import android.os.AsyncTask;
 import android.os.Build;
 import android.os.Bundle;
 import android.preference.PreferenceManager;
+import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.Fragment;
 import androidx.core.view.MenuItemCompat;
 import androidx.appcompat.app.AlertDialog;
@@ -89,6 +92,44 @@ public class MainActivity extends StorageActivity {
 
     private BroadcastReceiver mRegistrationBroadcastReceiver;
     private boolean isReceiverRegistered;
+
+    private static final String SUPPORT_NOTICE_SHOWN = "support_end_notice_shown";
+    private static boolean supportNoticeShownThisLaunch;
+
+    @Override
+    protected void onResumeFragments() {
+        super.onResumeFragments();
+        if (!isStorageReadyForActivity() || isFinishing() || supportNoticeShownThisLaunch
+                || getSupportFragmentManager().findFragmentByTag(SUPPORT_NOTICE_SHOWN) != null) return;
+
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(this);
+        if (!prefs.getBoolean(SUPPORT_NOTICE_SHOWN, false)
+                || prefs.getBoolean(getString(R.string.show_help_alerts_key), true)) {
+            new SupportNoticeDialog().show(getSupportFragmentManager(), SUPPORT_NOTICE_SHOWN);
+        }
+    }
+
+    public static class SupportNoticeDialog extends DialogFragment {
+        @Override
+        public Dialog onCreateDialog(Bundle savedInstanceState) {
+            SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(requireContext());
+            return new AlertDialog.Builder(requireContext())
+                    .setTitle(R.string.support_notice_title)
+                    .setMessage(R.string.support_end_message)
+                    .setPositiveButton(R.string.support_notice_thanks, null)
+                    .setNegativeButton(R.string.support_notice_hide, (dialog, which) ->
+                            prefs.edit().putBoolean(getString(R.string.show_help_alerts_key), false).apply())
+                    .create();
+        }
+
+        @Override
+        public void onStart() {
+            super.onStart();
+            supportNoticeShownThisLaunch = true;
+            PreferenceManager.getDefaultSharedPreferences(requireContext())
+                    .edit().putBoolean(SUPPORT_NOTICE_SHOWN, true).apply();
+        }
+    }
 
     @Override
     protected void onResume() {
@@ -518,7 +559,7 @@ public class MainActivity extends StorageActivity {
                         Activity alertActivity = getActivity();
                         if (alertActivity != null) {
                             AlertDialog.Builder builder = new AlertDialog.Builder(alertActivity);
-                            builder.setMessage(R.string.no_internet_dialog_message_article_body).setTitle(R.string.no_internet_dialog_title_article_body);
+                            builder.setMessage(R.string.publisher_error).setTitle(R.string.no_internet_dialog_title_article_body);
 
                             builder.setNegativeButton(R.string.no_internet_dialog_ok_button, new DialogInterface.OnClickListener() {
 
